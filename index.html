@@ -315,9 +315,9 @@ function renderP(){
   const incTot=S.inc.reduce((x,i)=>x+i.amount,0);
   $('pInc').innerHTML=sec('inc','💵 الدخل الثابت',S.inc.length?fmt(incTot)+' / شهر':'',S.inc.map(i=>`<div class="it"><div class="n"><b>${esc(i.name)}</b><small>يوم ${i.day}</small></div><b>${fmt(i.amount)}</b><button class="sm" onclick="editInc('${i.id}')">تعديل</button></div>`).join('')+`<button class="btn o" onclick="editInc()">＋ دخل ثابت (مرتب، حافز...)</button>`,true);
   const act=S.fx.filter(f=>fxOn(f,m2)),groups=S.cats.filter(c=>S.fx.some(f=>f.cat===c.id));
-  const fxRow=f=>`<div class="it"><div class="n"><b>${esc(f.name)}</b><small>يوم ${f.day}${f.months?` · ${f.months} شهر من ${ymName(f.start)}`:''}${fxOn(f,m2)?'':' · مش الشهر ده'}</small></div><b>${fmt(f.amount)}</b><button class="sm" onclick="editFx('${f.id}')">تعديل</button></div>`;
-  $('pFx').innerHTML=sec('fx','📌 المصروفات الثابتة',fmt(act.reduce((x,f)=>x+f.amount,0))+' الشهر ده',groups.map(c=>{const l=S.fx.filter(f=>f.cat===c.id),t=l.filter(f=>fxOn(f,m2)).reduce((x,f)=>x+f.amount,0);return sec('fx:'+c.id,esc(c.name),fmt(t)+' · '+l.length,l.map(fxRow).join(''));}).join('')+`<button class="btn o" onclick="editFx()">＋ مصروف ثابت (كهرباء، قسط...)</button>`);
-  const row=c=>`<div class="it"><div class="n">${esc(c.name)}</div><input class="inl" type="number" inputmode="decimal" min="0" placeholder="بدون حد" value="${c.limit>0?c.limit:''}" onchange="setLim('${c.id}',this.value)"></div>`;
+  const fxRow=f=>`<div class="it"><div class="n"><b>${esc(f.name)}</b><small>يوم ${f.day}${f.months?` · ${f.months} شهر من ${ymName(f.start)} لـ ${ymName(ymAdd(f.start,f.months-1))}`:''}${fxOn(f,m2)?'':' · مش الشهر ده'}</small></div><b>${fmt(f.amount)}</b><button class="sm" onclick="editFx('${f.id}')">تعديل</button></div>`;
+  const ins=instCards();$('pFx').innerHTML=(ins?sec('inst','📆 الأقساط (كام دفعت وكام فاضل)',S.fx.filter(f=>f.cat===instCat()&&f.months>0).length+' قسط',ins,true):'')+sec('fx','📌 المصروفات الثابتة',fmt(act.reduce((x,f)=>x+f.amount,0))+' الشهر ده',groups.map(c=>{const l=S.fx.filter(f=>f.cat===c.id),t=l.filter(f=>fxOn(f,m2)).reduce((x,f)=>x+f.amount,0);return sec('fx:'+c.id,esc(c.name),fmt(t)+' · '+l.length,l.map(fxRow).join(''));}).join('')+`<button class="btn o" onclick="editFx()">＋ مصروف ثابت (كهرباء، قسط...)</button>`);
+  const row=c=>`<div class="it"><div class="n">${esc(c.name)}</div><input class="inl" type="number" inputmode="decimal" min="0" placeholder="بدون حد" value="${c.limit>0?c.limit:''}" onchange="setLim('${c.id}',this.value)"><button class="sm" onclick="editCat('${c.id}')">✏️</button></div>`;
   const lim=S.cats.filter(c=>c.limit>0);
   $('pCats').innerHTML=sec('cats','🎯 حد كل بند',fmt(lim.reduce((x,c)=>x+c.limit,0))+' · '+lim.length+' بند',S.cats.map(row).join('')+`<div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="nCat" placeholder="بند جديد" style="margin:0"><button class="btn s" onclick="addCat()">أضف</button></div>`);
   $('pBk').innerHTML=sec('bk','💾 نسخة احتياطية','',`<div class="note info">بياناتك محفوظة في المتصفح على الجهاز ده بس. خد نسخة من وقت للتاني.</div><div style="display:flex;gap:8px"><button class="btn o s" onclick="expo()">حفظ نسخة</button><button class="btn o s" onclick="$('imp').click()">استرجاع نسخة</button></div><input type="file" id="imp" accept=".json" style="display:none" onchange="impo(this)">`);
@@ -418,17 +418,17 @@ function renderF(){
   const owe=S.debts.filter(d=>d.dir==='owe').reduce((s,d)=>s+debtLeft(d),0),owed=S.debts.filter(d=>d.dir==='owed').reduce((s,d)=>s+debtLeft(d),0);
   $('fHero').innerHTML=`<div class="hero"><div class="l">ادخار + دهب (تقدير)</div><div class="big">${fmt(tS+tG)} <small>جنيه</small></div>
    <div class="two"><div><small>عليّ ديون</small><b>${fmt(owe)}</b></div><div><small>ليّا عند الناس</small><b>${fmt(owed)}</b></div></div></div>`;
-  $('fSav').innerHTML=S.sav.map(a=>`<div class="it"><div class="n"><b>${esc(a.name)}</b></div><b>${fmt(svBal(a.id))}</b></div>`).join('')+`<div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="nSav" placeholder="حساب جديد (مثلًا: جمعية، عربية)" style="margin:0"><button class="btn s" onclick="addSav()">أضف</button></div>`;
+  $('fSav').innerHTML=S.sav.map(a=>`<div class="it"><div class="n"><b>${esc(a.name)}</b></div><b>${fmt(svBal(a.id))}</b><button class="sm" onclick="editSav('${a.id}')">تعديل</button></div>`).join('')+`<div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="nSav" placeholder="حساب جديد (مثلًا: جمعية، عربية)" style="margin:0"><button class="btn s" onclick="addSav()">أضف</button></div>`;
   $('gSub').textContent=S.gold.length?'القيمة '+fmt(tG)+' ج':'';
   const px=S.gpx||0,ago=S.gpxT?Math.round((Date.now()-S.gpxT)/60000):null,ageTxt=ago===null?'السعر ده قديم (من البرنامج القديم)':ago<2?'اتحدّث دلوقتي':ago<90?'اتحدّث من '+ago+' دقيقة':ago<2880?'اتحدّث من '+Math.round(ago/60)+' ساعة':'آخر تحديث من '+Math.round(ago/1440)+' يوم (محتاج نت)';
-  $('fGold').innerHTML=S.gold.map(g=>{const cost=g.grams*g.pg,v=goldVal(g),df=v-cost;return `<div class="it"><div class="n"><b>${esc(g.type||'دهب')} ${g.grams} جم عيار ${g.karat}</b><small>اشتريته ${dShort(g.date)} بـ ${fmt(cost)} · دلوقتي ${fmt(v)} <span class="${df>=0?'pos':'neg'}">(${df>=0?'+':''}${fmt(df)})</span></small></div><button class="sm" onclick="delGold('${g.id}')">✕</button></div>`}).join('')+
+  $('fGold').innerHTML=S.gold.map(g=>{const cost=g.grams*g.pg,v=goldVal(g),df=v-cost;return `<div class="it"><div class="n"><b>${esc(g.type||'دهب')} ${g.grams} جم عيار ${g.karat}</b><small>اشتريته ${dShort(g.date)} بـ ${fmt(cost)} · دلوقتي ${fmt(v)} <span class="${df>=0?'pos':'neg'}">(${df>=0?'+':''}${fmt(df)})</span></small></div><button class="sm" onclick="editGold('${g.id}')">تعديل</button><button class="sm" onclick="delGold('${g.id}')">✕</button></div>`}).join('')+
    `<div class="note info" style="margin-top:10px"><b>سعر الجرام النهاردة (تقريبي):</b> عيار 24 = ${fmt(px)} · 21 = ${fmt(px*21/24)} · 18 = ${fmt(px*18/24)}<br><small>${ageTxt}${S.gpxSrc?' · من '+S.gpxSrc:''}${S.gadj?' · مظبوط على سعر الصاغة':''}</small></div>
    <div style="display:flex;gap:8px;margin:8px 0"><button class="btn o s" onclick="fetchGold(true).then(ok=>toast(ok?'اتحدّث ✓':'مفيش نت أو الخدمة مش شغالة'))">🔄 حدّث دلوقتي</button><button class="btn o s" onclick="calGold()">اظبطه على سعر الصاغة</button></div>
    <button class="btn o" onclick="addGold()">＋ اشتريت دهب</button>`;
   $('fDebts').innerHTML=S.debts.map(d=>{const left=debtLeft(d),paid=d.amount-left,late=left>0&&d.due&&d.due<todayS(),own=d.dir==='owe';
     return `<div class="card" style="margin-bottom:8px;${left<=0?'opacity:.55':''}"><div class="it" style="border:0"><div class="n"><b style="${left<=0?'text-decoration:line-through':''}">${own?'عليّ لـ ':'ليّا عند '}${esc(d.person)}</b><small>${d.due?'الميعاد '+dShort(d.due)+(late?' ⚠️ عدّى':''):'من غير ميعاد'}</small></div><b class="${own?'neg':'pos'}">${fmt(left)}</b></div>
      <div class="bar"><i style="width:${Math.min(100,paid/d.amount*100)}%;background:var(--green)"></i></div><small style="color:var(--mut)">اتسدّد ${fmt(paid)} من ${fmt(d.amount)}</small>
-     <div style="display:flex;gap:8px;margin-top:8px">${left>0?`<button class="btn s" onclick="payDebt('${d.id}')">${own?'سدّدت جزء':'اتحصّل جزء'}</button>`:''}<button class="btn x s" onclick="delDebt('${d.id}')">مسح</button></div></div>`}).join('')||'<div class="empty">مفيش ديون 👌</div>';
+     <div style="display:flex;gap:8px;margin-top:8px">${left>0?`<button class="btn s" onclick="payDebt('${d.id}')">${own?'سدّدت جزء':'اتحصّل جزء'}</button>`:''}<button class="btn o s" onclick="editDebt('${d.id}')">✏️ تعديل</button><button class="btn x s" onclick="delDebt('${d.id}')">مسح</button></div></div>`}).join('')||'<div class="empty">مفيش ديون 👌</div>';
 }
 const debtLeft=d=>d.amount-S.dp.filter(p=>p.debt===d.id).reduce((s,p)=>s+p.amt,0);
 function addSav(){const n=$('nSav').value.trim();if(!n)return;S.sav.push({id:uid(),name:n});save();render();}
@@ -481,6 +481,61 @@ function savePay(id){const d=S.debts.find(x=>x.id===id),a=parseFloat($('pA').val
   if(!window._po)S.tx.push(own?{id:txId,t:'out',date:dt,cat:catId('سداد ديون'),name:'سداد: '+d.person,amount:r2(a)}:{id:txId,t:'in',date:dt,name:'تحصيل: '+d.person,amount:r2(a)});
   S.dp.push({id:uid(),debt:id,date:dt,amt:r2(a),txId,outside:!!window._po});save();closeSh();render();toast('تمام ✓');}
 function delDebt(id){ask('dd'+id,'مسح الدين وسداداته؟',()=>{const ids=S.dp.filter(p=>p.debt===id).map(p=>p.txId);S.tx=S.tx.filter(t=>!ids.includes(t.id));S.dp=S.dp.filter(p=>p.debt!==id);S.debts=S.debts.filter(d=>d.id!==id);save();render();});}
+
+
+/* ===== تعديل الديون والادخار والدهب والبنود + تفاصيل الأقساط ===== */
+function editDebt(id){const d=S.debts.find(x=>x.id===id);if(!d)return;window._dd=d.dir;
+  const ps=S.dp.filter(p=>p.debt===id).sort((a,b)=>a.date.localeCompare(b.date));
+  openSh(`<h3>✏️ تعديل الدين</h3><div class="chips" id="ddCh"><button class="chip ${d.dir==='owe'?'on':''}" data-i="0" onclick="window._dd='owe';chipOn('ddCh',0)">عليّ (استلفت)</button><button class="chip ${d.dir==='owed'?'on':''}" data-i="1" onclick="window._dd='owed';chipOn('ddCh',1)">ليّا (سلّفت)</button></div>
+   <div class="lab">مع مين؟ / لإيه؟</div><input type="text" id="ddP" value="${esc(d.person)}"><div class="lab">المبلغ الكلي</div><input type="number" id="ddA" inputmode="decimal" step="any" value="${d.amount}">
+   <div class="lab">تاريخ الدين</div><input type="date" id="ddT" value="${d.date||''}"><div class="lab">ميعاد السداد (اختياري)</div><input type="date" id="ddU" value="${d.due||''}">
+   <button class="btn" onclick="saveDebtEdit('${id}')">حفظ التعديل</button>
+   ${ps.length?`<div class="lab" style="margin-top:14px">السدادات اللي اتسجلت</div>`+ps.map(p=>`<div class="it"><div class="n"><b>${fmt(p.amt)}</b><small>${dShort(p.date)}${p.outside?' · من بره الحسبة':''}</small></div><button class="sm" onclick="editPay('${p.id}')">تعديل</button></div>`).join(''):''}
+   <button class="btn x" onclick="delDebt('${id}')">مسح الدين</button>`);}
+function saveDebtEdit(id){const d=S.debts.find(x=>x.id===id),p=$('ddP').value.trim(),a=parseFloat($('ddA').value);if(!p||!(a>0)){toast('اكتب الاسم والمبلغ');return}
+  const paid=S.dp.filter(x=>x.debt===id).reduce((s,x)=>s+x.amt,0);if(a<paid-0.01){toast('المبلغ أقل من اللي اتسدّد ('+fmt(paid)+')');return}
+  Object.assign(d,{dir:window._dd,person:p,amount:r2(a),date:$('ddT').value||d.date,due:$('ddU').value||''});
+  S.tx.forEach(t=>{if(S.dp.some(x=>x.debt===id&&x.txId===t.id)){t.name=(d.dir==='owe'?'سداد: ':'تحصيل: ')+p;if(d.dir==='owe'){t.t='out';t.cat=catId('سداد ديون');delete t.dummy}else{t.t='in';delete t.cat}}});
+  save();closeSh();render();toast('اتعدّل ✓');}
+function editPay(pid){const p=S.dp.find(x=>x.id===pid);if(!p)return;
+  openSh(`<h3>✏️ تعديل سداد</h3><div class="lab">المبلغ</div><input type="number" id="pA" inputmode="decimal" step="any" value="${p.amt}"><div class="lab">التاريخ</div><input type="date" id="pD" value="${p.date}">
+   <button class="btn" onclick="savePayEdit('${pid}')">حفظ</button><button class="btn x" onclick="delPay('${pid}')">مسح السداد ده</button>`);}
+function savePayEdit(pid){const p=S.dp.find(x=>x.id===pid),d=S.debts.find(x=>x.id===p.debt),a=parseFloat($('pA').value);if(!(a>0)){toast('اكتب المبلغ');return}
+  const others=S.dp.filter(x=>x.debt===d.id&&x.id!==pid).reduce((s,x)=>s+x.amt,0);if(others+a>d.amount+0.01){toast('أكبر من المتبقي من الدين');return}
+  p.amt=r2(a);p.date=$('pD').value||p.date;const t=S.tx.find(x=>x.id===p.txId);if(t){t.amount=p.amt;t.date=p.date;}save();closeSh();render();toast('اتعدّل ✓');}
+function delPay(pid){ask('dp'+pid,'مسح السداد ده؟',()=>{const p=S.dp.find(x=>x.id===pid);S.tx=S.tx.filter(t=>t.id!==p.txId);S.dp=S.dp.filter(x=>x.id!==pid);save();closeSh();render();});}
+function editGold(id){const g=S.gold.find(x=>x.id===id);if(!g)return;
+  openSh(`<h3>✏️ تعديل الدهب</h3><div class="lab">النوع</div><input type="text" id="gT" value="${esc(g.type||'')}"><div class="lab">الوزن بالجرام</div><input type="number" id="gG" inputmode="decimal" step="any" value="${g.grams}">
+   <div class="lab">العيار</div><input type="number" id="gK" value="${g.karat}"><div class="lab">سعر الجرام وقت الشراء</div><input type="number" id="gP" inputmode="decimal" step="any" value="${g.pg}"><div class="lab">التاريخ</div><input type="date" id="gD" value="${g.date}">
+   <button class="btn" onclick="saveGoldEdit('${id}')">حفظ</button><button class="btn x" onclick="delGold('${id}');closeSh()">مسح</button>`);}
+function saveGoldEdit(id){const g=S.gold.find(x=>x.id===id),w=parseFloat($('gG').value),p=parseFloat($('gP').value);if(!(w>0)||!(p>0)){toast('اكتب الوزن والسعر');return}
+  Object.assign(g,{type:$('gT').value.trim(),grams:w,karat:parseInt($('gK').value)||24,pg:p,date:$('gD').value||g.date});save();closeSh();render();toast('اتعدّل ✓');}
+function editSav(id){const a=S.sav.find(x=>x.id===id);if(!a)return;const rs=S.svr.filter(r=>r.acc===id).sort((x,y)=>y.date.localeCompare(x.date));
+  openSh(`<h3>✏️ حساب الادخار</h3><div class="lab">الاسم</div><input type="text" id="svN" value="${esc(a.name)}"><button class="btn" onclick="saveSavName('${id}')">حفظ الاسم</button>
+   ${rs.length?`<div class="lab" style="margin-top:14px">الحركات</div>`+rs.map(r=>`<div class="it"><div class="n"><b class="${r.amt>=0?'pos':'neg'}">${r.amt>=0?'إيداع':'سحب'} ${fmt(Math.abs(r.amt))}</b><small>${dShort(r.date)}</small></div><button class="sm" onclick="editSvr('${r.id}')">تعديل</button></div>`).join(''):''}
+   <button class="btn x" onclick="delSav('${id}')">مسح الحساب بكل حركاته</button>`);}
+function saveSavName(id){const n=$('svN').value.trim();if(!n){toast('اكتب الاسم');return}S.sav.find(x=>x.id===id).name=n;save();closeSh();render();}
+function delSav(id){ask('sv'+id,'مسح الحساب وحركاته؟',()=>{const ids=S.svr.filter(r=>r.acc===id).map(r=>r.txId);S.tx=S.tx.filter(t=>!ids.includes(t.id));S.svr=S.svr.filter(r=>r.acc!==id);S.sav=S.sav.filter(a=>a.id!==id);save();closeSh();render();});}
+function editSvr(rid){const r=S.svr.find(x=>x.id===rid);if(!r)return;
+  openSh(`<h3>✏️ ${r.amt>=0?'إيداع':'سحب'}</h3><div class="lab">المبلغ</div><input type="number" id="rA" inputmode="decimal" step="any" value="${Math.abs(r.amt)}"><div class="lab">التاريخ</div><input type="date" id="rD" value="${r.date}">
+   <button class="btn" onclick="saveSvr('${rid}')">حفظ</button><button class="btn x" onclick="delSvr('${rid}')">مسح الحركة</button>`);}
+function saveSvr(rid){const r=S.svr.find(x=>x.id===rid),a=parseFloat($('rA').value);if(!(a>0)){toast('اكتب المبلغ');return}
+  r.amt=Math.sign(r.amt||1)*r2(a);r.date=$('rD').value||r.date;const t=S.tx.find(x=>x.id===r.txId);if(t){t.amount=Math.abs(r.amt);t.date=r.date;}save();closeSh();render();toast('اتعدّل ✓');}
+function delSvr(rid){ask('sr'+rid,'مسح الحركة؟',()=>{const r=S.svr.find(x=>x.id===rid);S.tx=S.tx.filter(t=>t.id!==r.txId);S.svr=S.svr.filter(x=>x.id!==rid);save();closeSh();render();});}
+function editCat(id){const c=S.cats.find(x=>x.id===id);if(!c)return;
+  openSh(`<h3>✏️ البند</h3><div class="lab">الاسم</div><input type="text" id="cN" value="${esc(c.name)}"><button class="btn" onclick="saveCat('${id}')">حفظ</button><button class="btn x" onclick="delCat('${id}')">مسح البند</button>`);}
+function saveCat(id){const n=$('cN').value.trim();if(!n){toast('اكتب الاسم');return}S.cats.find(x=>x.id===id).name=n;save();closeSh();render();}
+function delCat(id){if(S.tx.some(t=>t.cat===id)||S.fx.some(f=>f.cat===id)){toast('البند ده عليه حركات أو مصاريف ثابتة. انقلها لبند تاني الأول');return}
+  ask('dc'+id,'مسح البند؟',()=>{S.cats=S.cats.filter(c=>c.id!==id);save();closeSh();render();});}
+/* الأقساط: كام اتدفع وكام فاضل */
+function instInfo(f){const m=ymOf(todayS()),n=f.months,end=ymAdd(f.start,n-1);let paid=0;
+  for(let i=0;i<n;i++){const mm=ymAdd(f.start,i),k='fx'+f.id+'@'+mm;if(S.skip[k])continue;if(S.conf[k]||mm<m)paid++;}
+  const left=n-paid;return {n,end,paid,left,paidAmt:paid*f.amount,leftAmt:left*f.amount,total:n*f.amount,pct:Math.round(paid/n*100),future:f.start>m};}
+function instCards(){const ic=instCat(),l=S.fx.filter(f=>f.cat===ic&&f.months>0);if(!l.length)return '';
+  const rows=l.map(f=>({f,i:instInfo(f)})).sort((a,b)=>(a.i.left===0)-(b.i.left===0)||a.i.end.localeCompare(b.i.end));
+  return rows.map(({f,i})=>`<div class="card" style="margin-bottom:8px;${i.left<=0?'opacity:.55':''}"><div class="it" style="border:0"><div class="n"><b>${esc(f.name)}</b><small>${fmt(f.amount)} في الشهر · ${i.future?'هيبدأ '+ymName(f.start)+' · ':''}بيخلص ${ymName(i.end)}</small></div><b>${i.left<=0?'خلص ✓':'فاضل '+fmt(i.leftAmt)}</b></div>
+   <div class="bar"><i style="width:${i.pct}%;background:var(--green)"></i></div><small style="color:var(--mut)">دفعت ${i.paid} من ${i.n} (${fmt(i.paidAmt)}) · فاضل ${i.left} قسط · الإجمالي ${fmt(i.total)}</small></div>`).join('')
+   +`<div class="note info"><small>الشهور اللي عدّت بتتحسب مدفوعة إلا لو عملت لها تخطّي. الشهر الحالي بيتحسب لما تدوس "دفعتها ✓".</small></div>`;}
 
 
 /* ===== تعلّم أيام النزول الحقيقية ===== */
